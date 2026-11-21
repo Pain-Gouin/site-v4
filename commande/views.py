@@ -19,7 +19,7 @@ from django.db.models import Case, CharField, Prefetch, Sum, Value, When
 from django.db.models.functions import Lower, Substr
 from django.forms import Select, modelformset_factory
 from django.http import HttpResponseBadRequest, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
@@ -958,8 +958,9 @@ def historique(request):
 
 
 @login_required
+@require_POST
 def del_order(request, order):
-    query_order = Order.objects.get(id=order)
+    query_order = get_object_or_404(Order, id=order)
     if query_order.client != request.user:
         messages.error(request, "Tu dois être connecté pour faire cela !")
         return redirect(settings.LOGIN_REDIRECT_URL)
