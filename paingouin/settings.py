@@ -153,9 +153,6 @@ DATABASES = {
         "PORT": env("DATABASE_PORT", default="3306"),
         "USER": env("DATABASE_USERNAME", default="paingouin"),
         "PASSWORD": env("DATABASE_PASSWORD", default=""),
-        "OPTIONS": {
-            "init_command": "SET foreign_key_checks = 0;",
-        },
     },
 }
 
