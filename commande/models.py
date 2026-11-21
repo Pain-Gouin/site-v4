@@ -230,7 +230,7 @@ class Product(models.Model):
         help_text="Prix d'achat à la boulangerie.",
     )
     category = models.ForeignKey(
-        ProductCategory, on_delete=models.CASCADE, verbose_name="Catégorie"
+        ProductCategory, on_delete=models.PROTECT, verbose_name="Catégorie"
     )
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Ajouté le"))
