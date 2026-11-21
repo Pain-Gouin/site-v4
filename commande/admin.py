@@ -341,9 +341,20 @@ class OrderProductInline(TabularInline):
 
 
 class TransactionInline(TabularInline):
+    """Read-only: transactions are an immutable ledger and are created from the Transaction admin."""
+
     model = Transaction
     show_change_link = True
     extra = 0
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Order)
