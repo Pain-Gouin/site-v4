@@ -1,8 +1,9 @@
 #!/bin/bash
+set -e
 # Run migrations
 python manage.py migrate
 
-# Create cache table if doesnt already exist
+# Create cache table if doesn't already exist
 python manage.py createcachetable
 # Clear the cache, to prevent imagekit missing cache files issues
 python manage.py clear_imagekit_cache
