@@ -497,6 +497,17 @@ class TransactionAdmin(CustomModelAdmin):
     STAFF_CREATION_HIDDEN_FIELDS = ["initiator", "order", "created_at"]
     autocomplete_fields = ["user", "initiator", "order"]
 
+    # Transactions are immutable: existing ones are shown read-only and cannot be deleted
+    # (the model would raise PermissionDenied anyway).
+    def get_readonly_fields(self, request, obj=None):
+        readonly_fields = super().get_readonly_fields(request, obj)
+        if obj is not None:
+            return [*readonly_fields, *(f.name for f in self.model._meta.fields)]  # noqa: SLF001
+        return readonly_fields
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     @admin.display(
         description="Quantité",
         ordering="amount",
@@ -530,7 +541,7 @@ class TransactionAdmin(CustomModelAdmin):
     # To inject the initiator in the creation form when adding (UI enforcement)
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
-        if request.user.is_superuser:
+        if request.user.is_superuser and "initiator" in form.base_fields:
             form.base_fields["initiator"].initial = request.user.id
         return form
 
