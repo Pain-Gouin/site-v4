@@ -902,7 +902,13 @@ class LogEntryAdmin(CustomModelAdmin):
         ("content_type", MultipleRelatedDropdownFilter),
         ("action_flag", ChoicesRadioFilter),
     ]
-    search_fields = ["object_repr", "change_message", "user"]
+    search_fields = [
+        "object_repr",
+        "change_message",
+        "user__email",
+        "user__last_name",
+        "user__first_name",
+    ]
 
     # Prevent anyone from editing or deleting logs
     def has_add_permission(self, request):
