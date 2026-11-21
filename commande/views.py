@@ -25,7 +25,11 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.html import format_html
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.http import (
+    url_has_allowed_host_and_scheme,
+    urlsafe_base64_decode,
+    urlsafe_base64_encode,
+)
 from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -333,7 +337,14 @@ def login_page(request):
                     login(request, user)
                     request.session.pop("login_message", None)
                     request.session.pop("login_next", None)
-                    return redirect(request.GET.get("next", index))
+                    next_url = request.GET.get("next", "")
+                    if not url_has_allowed_host_and_scheme(
+                        next_url,
+                        allowed_hosts={request.get_host()},
+                        require_https=request.is_secure(),
+                    ):
+                        next_url = "index"
+                    return redirect(next_url)
                 send_mail_verification(user, user.email, request)
                 messages.success(
                     request,
