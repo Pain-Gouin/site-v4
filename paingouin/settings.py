@@ -33,7 +33,7 @@ DEBUG = env("DEBUG", bool, default=False)
 
 GIT_COMMIT = env("GIT_COMMIT_SHA", default="na")[:7]
 
-PROD = env("PROD", default=False)
+PROD = env("PROD", bool, default=False)
 
 SECRET_KEY = env(
     "DJANGO_SECRET_KEY",
@@ -153,9 +153,6 @@ DATABASES = {
         "PORT": env("DATABASE_PORT", default="3306"),
         "USER": env("DATABASE_USERNAME", default="paingouin"),
         "PASSWORD": env("DATABASE_PASSWORD", default=""),
-        "OPTIONS": {
-            "init_command": "SET foreign_key_checks = 0;",
-        },
     },
 }
 

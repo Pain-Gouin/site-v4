@@ -19,13 +19,17 @@ from django.db.models import Case, CharField, Prefetch, Sum, Value, When
 from django.db.models.functions import Lower, Substr
 from django.forms import Select, modelformset_factory
 from django.http import HttpResponseBadRequest, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.html import format_html
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.http import (
+    url_has_allowed_host_and_scheme,
+    urlsafe_base64_decode,
+    urlsafe_base64_encode,
+)
 from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -333,7 +337,14 @@ def login_page(request):
                     login(request, user)
                     request.session.pop("login_message", None)
                     request.session.pop("login_next", None)
-                    return redirect(request.GET.get("next", index))
+                    next_url = request.GET.get("next", "")
+                    if not url_has_allowed_host_and_scheme(
+                        next_url,
+                        allowed_hosts={request.get_host()},
+                        require_https=request.is_secure(),
+                    ):
+                        next_url = "index"
+                    return redirect(next_url)
                 send_mail_verification(user, user.email, request)
                 messages.success(
                     request,
@@ -947,8 +958,9 @@ def historique(request):
 
 
 @login_required
+@require_POST
 def del_order(request, order):
-    query_order = Order.objects.get(id=order)
+    query_order = get_object_or_404(Order, id=order)
     if query_order.client != request.user:
         messages.error(request, "Tu dois être connecté pour faire cela !")
         return redirect(settings.LOGIN_REDIRECT_URL)

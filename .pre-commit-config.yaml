@@ -23,7 +23,7 @@ repos:
 
   # Run the Ruff linter.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       # Linter
       - id: ruff-check
@@ -32,7 +32,7 @@ repos:
       - id: ruff-format
 
   - repo: https://github.com/djLint/djLint
-    rev: v1.54.0 # garder aligné avec la version de djlint dans uv.lock (utilisée par VS Code)
+    rev: v1.54.9 # garder aligné avec la version de djlint dans uv.lock (utilisée par VS Code)
     hooks:
       - id: djlint-reformat-django
         exclude: "templates/admin_original/.*|templates/django_yubin/.*" # https://github.com/djlint/djLint/issues/664
